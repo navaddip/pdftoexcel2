@@ -388,74 +388,133 @@ pdftoexcel2/
 
 ---
 
-## Installation & Setup
+## Required Libraries & Dependencies
 
-### 1. Prerequisites
+Before running the application, ensure you have Python 3.10+ and the required dependencies installed. Below is the complete list of required libraries and their roles:
 
-- **Python**: Version 3.10 or higher.
-- **Tesseract OCR**: Version 5.x installed on the host system:
-  - **Windows**: Download from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki). Default expected path: `C:\Program Files\Tesseract-OCR\tesseract.exe`.
-  - **Linux (Ubuntu/Debian)**: `sudo apt-get install tesseract-ocr`
-  - **macOS (Homebrew)**: `brew install tesseract`
+### 1. System-Level Binary Dependency
 
-### 2. Clone Repository & Setup Virtual Environment
+| Dependency | Purpose | Installation Guide |
+|---|---|---|
+| **Tesseract OCR (5.x)** | Local optical character recognition engine | **Windows**: Download installer from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (default: `C:\Program Files\Tesseract-OCR\tesseract.exe`)<br>**Ubuntu/Debian**: `sudo apt-get install tesseract-ocr`<br>**macOS**: `brew install tesseract` |
 
-```bash
-# Clone the repository
-git clone https://github.com/navaddip/pdftoexcel2.git
-cd pdftoexcel2
+### 2. Python Package Dependencies (`requirements.txt`)
 
-# Create virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# On Windows (PowerShell):
-.venv\Scripts\activate
-# On Linux / macOS:
-source .venv/bin/activate
-
-# Install Python dependencies
-pip install -r requirements.txt
-```
-
-### 3. Tesseract Path Configuration (If Non-Standard)
-
-If Tesseract is installed in a custom location, configure the path in `src/config.py` or set an environment variable:
-
-```bash
-# Linux / macOS
-export TESSERACT_CMD="/usr/bin/tesseract"
-
-# Windows (PowerShell)
-$env:TESSERACT_CMD="C:\Program Files\Tesseract-OCR\tesseract.exe"
-```
+| Package Name | Minimum Version | Exact Purpose in Pipeline |
+|---|---|---|
+| **`pymupdf` (`fitz`)** | `v1.24.0` | Native extraction of embedded JPEG/PNG raster streams without quality loss. |
+| **`opencv-python`** | `v4.8.0` | Image preprocessing: CLAHE contrast boost, Bilateral denoise, Adaptive thresholding, and deskewing. |
+| **`pillow` (`PIL`)** | `v10.0.0` | High-quality 3x Lanczos scaling, sub-region isolation cropping, and format conversion. |
+| **`pytesseract`** | `v0.3.10` | Python wrapper for Tesseract OCR engine with page segmentation modes (`--psm 6`, `--psm 11`). |
+| **`fastapi`** | `v0.110.0` | High-performance asynchronous REST API backend. |
+| **`uvicorn`** | `v0.28.0` | ASGI web server for hosting the FastAPI backend and static files. |
+| **`python-multipart`** | `v0.0.9` | Handles multipart form-data for PDF file uploads in FastAPI. |
+| **`openpyxl`** | `v3.1.0` | Formatted Excel workbook generation (`.xlsx`), header styling, zebra striping, and column auto-fitting. |
+| **`pandas`** | `v2.0.0` | Dataframe manipulation, batch inspection, and structured data handling. |
+| **`pydantic`** | `v2.0.0` | Data validation, type enforcement, and schema models (`VoterRecord`, `ValidationReport`, Enums). |
+| **`rapidfuzz`** | `v3.0.0` | High-speed fuzzy string matching for relationship labels and section headers. |
+| **`rich`** | `v13.0.0` | Terminal formatting, progress indicators, and status tables for the CLI interface. |
+| **`pytest`** | `v7.0.0` | Automated test discovery and test assertion runner. |
 
 ---
 
-## Usage Guide
+## Installation & Setup
 
-### Option A: Interactive Web Application (Recommended)
+Follow these step-by-step instructions to set up the project locally:
 
-Launch the web studio with the one-click launcher:
+### Step 1: Install System Prerequisites
+Ensure **Tesseract OCR** is installed on your operating system:
+- **Windows**: Run the [Tesseract installer](https://github.com/UB-Mannheim/tesseract/wiki) and install to the default directory `C:\Program Files\Tesseract-OCR`.
+- **Linux (Ubuntu/Debian)**:
+  ```bash
+  sudo apt update
+  sudo apt install -y tesseract-ocr libgl1
+  ```
+- **macOS**:
+  ```bash
+  brew install tesseract
+  ```
 
+### Step 2: Clone the Repository
+```bash
+git clone https://github.com/navaddip/pdftoexcel2.git
+cd pdftoexcel2
+```
+
+### Step 3: Create & Activate Virtual Environment
+- **On Windows (PowerShell)**:
+  ```powershell
+  python -m venv .venv
+  .venv\Scripts\Activate.ps1
+  ```
+- **On Windows (Command Prompt `cmd`)**:
+  ```cmd
+  python -m venv .venv
+  .venv\Scripts\activate.bat
+  ```
+- **On Linux / macOS**:
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
+  ```
+
+### Step 4: Install All Required Python Libraries
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Step 5: Verify Tesseract Path Configuration
+If Tesseract is installed in a non-default location, set the path via environment variable or in `src/config.py`:
+- **Windows (PowerShell)**:
+  ```powershell
+  $env:TESSERACT_CMD="C:\Program Files\Tesseract-OCR\tesseract.exe"
+  ```
+- **Linux / macOS**:
+  ```bash
+  export TESSERACT_CMD="/usr/bin/tesseract"
+  ```
+
+---
+
+## How to Run the Application
+
+You can run the engine either through the interactive Web Studio or via the Command Line Interface (CLI):
+
+### Method 1: Interactive Web Studio (Recommended)
+
+Launch the application with the one-click script:
 ```bash
 python run_app.py
 ```
+*Or manually via Uvicorn:*
+```bash
+python -m uvicorn server:app --host 127.0.0.1 --port 8000 --reload
+```
 
-This starts the Uvicorn server on `http://127.0.0.1:8000` and automatically opens your default web browser.
+1. Open your browser and navigate to **`http://127.0.0.1:8000`**.
+2. **Upload**: Drag and drop your Form 20 Electoral Roll PDF file into the dropzone.
+3. **Monitor**: Watch the live progress bar and real-time processing metrics.
+4. **Verify & Edit**: Once extraction finishes, inspect the interactive data table. Click any cell to make manual edits inline.
+5. **Download**: Click **"💾 Save & Export Updated Excel"** or **"Download Excel"** to save your structured `voters.xlsx` spreadsheet.
 
-1. Drag and drop an electoral roll PDF into the upload dropzone.
-2. Monitor real-time conversion progress in the live progress bar.
-3. Inspect extracted records in the interactive verification table.
-4. Click any table cell to edit data inline if corrections are needed.
-5. Click **"Save & Export Updated Excel"** or **"Download Excel"** to retrieve `voters.xlsx`.
+### Method 2: Command Line Interface (CLI)
 
-### Option B: Command Line Interface (CLI)
-
-Run batch conversions directly from the terminal:
-
+For batch processing or server scripting, run the CLI tool:
 ```bash
 python main.py path/to/electoral_roll.pdf --output ./output_directory
+```
+*Options:*
+- `path/to/electoral_roll.pdf`: Absolute or relative path to the input PDF file.
+- `--output` / `-o`: Directory where `voters.xlsx`, `extraction_errors.xlsx`, and `validation_report.xlsx` will be saved (default: `./output`).
+- `--constituency` / `-c`: Optional constituency name override.
+- `--part` / `-p`: Optional part number override.
+
+### Method 3: Running the Automated Test Suite
+
+Run the full automated test suite containing **32 unit and integration tests**:
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ---
