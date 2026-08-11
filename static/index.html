@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electoral Roll PDF to Excel Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-background">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Navigation Bar -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Electoral Roll Converter</h1>
+          <p class="brand-subtitle">Form 20 PDF to Stylized Excel Conversion & Manual Verification Studio</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="badge badge-success">High-Speed Multi-Threaded Engine</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Column: Upload & Controls -->
+      <section class="panel upload-panel" id="uploadSection">
+        <div class="panel-header">
+          <h2>Upload Electoral Roll PDF</h2>
+          <span class="panel-tag">Form 20 Rolls</span>
+        </div>
+
+        <div class="dropzone" id="pdfDropzone">
+          <input type="file" id="pdfFileInput" accept=".pdf" class="file-input-hidden">
+          <div class="dropzone-content" id="dropzonePrompt">
+            <div class="upload-icon-circle">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <h3 class="dropzone-title">Drag & drop Electoral Roll PDF here</h3>
+            <p class="dropzone-desc">or click to browse from your computer</p>
+            <span class="file-spec">Supports Form 20 Electoral Rolls (10 MB – 50 MB)</span>
+          </div>
+
+          <div class="selected-file-card hidden" id="selectedFileCard">
+            <div class="file-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+            <div class="file-details">
+              <span class="file-name" id="fileNameDisplay">sample_roll.pdf</span>
+              <span class="file-size" id="fileSizeDisplay">0.0 MB</span>
+            </div>
+            <button type="button" class="btn-icon" id="removeFileBtn" title="Remove file">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" id="startProcessBtn" disabled>
+          <span class="btn-text">Start High-Speed Extraction</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+        <div class="feature-pills">
+          <div class="feature-pill">⚡ Fast Parallel Processing</div>
+          <div class="feature-pill">🔍 Real-time Verification</div>
+          <div class="feature-pill">✏️ Inline Table Editing</div>
+          <div class="feature-pill">📊 Exact 11 Ordered Columns</div>
+        </div>
+      </section>
+
+      <!-- Right Column: Status & Results Hub -->
+      <section class="panel status-panel" id="statusSection">
+        <!-- Idle State Placeholder -->
+        <div class="idle-state" id="idlePlaceholder">
+          <div class="idle-icon-wrap">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </div>
+          <h3>Ready for Processing</h3>
+          <p>Upload an Electoral Roll PDF to extract voter records with live manual review and instant Excel download.</p>
+        </div>
+
+        <!-- Processing Active State -->
+        <div class="processing-state hidden" id="processingState">
+          <div class="progress-header">
+            <div class="progress-meta">
+              <span class="stage-tag" id="currentStageBadge">PROCESSING</span>
+              <span class="progress-percent" id="progressPercentDisplay">0%</span>
+            </div>
+            <p class="progress-message" id="progressMessageDisplay">Initializing conversion...</p>
+          </div>
+
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+          </div>
+
+          <div class="live-activity-box">
+            <div class="spinner-sm"></div>
+            <span class="activity-text" id="liveActivityText">Extracting voter cards in parallel across CPU cores...</span>
+          </div>
+        </div>
+
+        <!-- Completed Results Dashboard -->
+        <div class="completed-state hidden" id="completedState">
+          <div class="completion-banner" id="completionBanner">
+            <div class="banner-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3 class="banner-title" id="bannerTitleText">Extraction Completed Successfully</h3>
+              <p class="banner-subtitle" id="bannerSubtitleText">All records extracted and verified in sequential order.</p>
+            </div>
+          </div>
+
+          <!-- Summary Metric Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Total Electors</span>
+              <span class="metric-val" id="metricTotalElectors">0</span>
+              <span class="metric-sub" id="metricTotalSub">Ordered Serials</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Male Electors</span>
+              <span class="metric-val text-blue" id="metricMale">0</span>
+              <span class="metric-sub">Verified</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Female Electors</span>
+              <span class="metric-val text-pink" id="metricFemale">0</span>
+              <span class="metric-sub">Verified</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Modifications</span>
+              <span class="metric-val text-amber" id="metricModifications">0</span>
+              <span class="metric-sub"># Marked</span>
+            </div>
+          </div>
+
+          <!-- Download Action Bar -->
+          <div class="download-action-bar">
+            <button type="button" class="btn btn-success" id="downloadVotersBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Excel (voters.xlsx)</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="downloadZipBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                <rect x="1" y="3" width="22" height="5"></rect>
+              </svg>
+              <span>Download All (ZIP)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Manual Checking, Inline Editing & Full Records Table -->
+    <section class="panel table-panel hidden" id="tableSection">
+      <div class="table-header-row">
+        <div>
+          <h2>Manual Verification & Inline Data Editor</h2>
+          <p class="section-desc">You can click any cell to edit it manually. When finished, click <strong>Save & Download Updated Excel</strong>.</p>
+        </div>
+        <div class="table-actions">
+          <button type="button" class="btn btn-save" id="saveEditedBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Save & Export Updated Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Controls & Search -->
+      <div class="table-filter-bar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="tableSearchInput" placeholder="Search by Serial, Name, Voter ID, House No, Section...">
+        </div>
+        <div class="filter-tabs">
+          <button type="button" class="filter-tab active" data-filter="all">All Records (<span id="countAll">0</span>)</button>
+          <button type="button" class="filter-tab" data-filter="flagged">Needs Review (<span id="countFlagged">0</span>)</button>
+          <button type="button" class="filter-tab" data-filter="modified">Modified (#) (<span id="countModified">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Responsive Table Container -->
+      <div class="table-responsive-wrap">
+        <table class="data-table" id="votersDataTable">
+          <thead>
+            <tr>
+              <th style="width: 70px;">Serial No</th>
+              <th style="width: 70px;">Part No</th>
+              <th>Village/Section Name</th>
+              <th>Voter ID</th>
+              <th>Name</th>
+              <th>Relation</th>
+              <th>House Number</th>
+              <th style="width: 55px;">Age</th>
+              <th style="width: 75px;">Gender</th>
+              <th style="width: 85px;">Status</th>
+              <th style="width: 100px;">Photo Available</th>
+            </tr>
+          </thead>
+          <tbody id="votersTableBody">
+            <!-- Dynamically populated rows -->
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer-info" id="tableFooterInfo">
+        Showing records
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
